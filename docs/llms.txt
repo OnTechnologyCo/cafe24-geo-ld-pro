@@ -1,0 +1,22 @@
+# GEO-LD Pro for Cafe24 (v1.0.0)
+
+> AI Shopping Search (GEO) Optimization App for Cafe24 D2C Stores — Schema.org JSON-LD, llms.txt, robots.txt, and lightweight ScriptTag automation.
+
+## Live Demo & Tools
+- Live Diagnostic Web App: https://ontechnologyco.github.io/cafe24-geo-ld-pro/
+- Privacy Policy: https://ontechnologyco.github.io/cafe24-geo-ld-pro/privacy.html
+- GitHub Repository: https://github.com/OnTechnologyCo/cafe24-geo-ld-pro
+- Release Package (v1.0.0): https://github.com/OnTechnologyCo/cafe24-geo-ld-pro/releases/tag/v1.0.0
+
+## Key Capabilities
+- 0-100 AI Shopping Visibility (GEO) Audit for Cafe24 product catalogs
+- Automated Schema.org JSON-LD generation (`Organization`, `Product`, `Offer`, `AggregateRating`, `FAQPage`)
+- Automated `llms.txt` and `llms-full.txt` generation for ChatGPT, Perplexity, Gemini, and Claude
+- AI crawler `robots.txt` audit and allowance snippet (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `Yeti`)
+- Cloudflare Workers Free Tier backend (`worker/index.js`) with Cafe24 OAuth 2.0 HMAC CSRF protection and `app-uninstalled` webhook auto-purge
+- Zero external paid LLM API dependencies; 100% deterministic local/edge engine
+
+## Pricing (Cafe24 App Store)
+- Free: 0 KRW/month (up to 10 products, GEO score audit, `llms.txt` & `robots.txt`)
+- Pro: 14,900 KRW/month (unlimited products, 1-click ScriptTag auto-injection, FAQPage & rating schemas)
+- Agency: 39,000 KRW/month (up to 5 Cafe24 stores + weekly AI visibility reports)

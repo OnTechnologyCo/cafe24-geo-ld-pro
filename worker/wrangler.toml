@@ -1,0 +1,20 @@
+name = "cafe24-geo-ld-pro"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+CAFE24_API_VERSION = "2024-12-01"
+APP_BASE_URL = "https://geold-pro.your-subdomain.workers.dev"
+FREE_PLAN_PRODUCT_LIMIT = "10"
+
+# Create KV namespace (0 KRW on Cloudflare Workers Free tier):
+#   npx wrangler kv namespace create GEOLD_KV
+# Then replace the id below before running `npx wrangler deploy`:
+[[kv_namespaces]]
+binding = "GEOLD_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Required secrets (never commit to git — set via `npx wrangler secret put`):
+#   npx wrangler secret put CAFE24_CLIENT_ID
+#   npx wrangler secret put CAFE24_CLIENT_SECRET
+#   npx wrangler secret put STATE_SIGNING_SECRET

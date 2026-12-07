@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개인정보처리방침 — GEO-LD Pro for Cafe24</title>
+  <link rel="canonical" href="https://ontechnologyco.github.io/cafe24-geo-ld-pro/privacy.html" />
+  <style>
+    body { margin: 0; font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif; background: #0b1120; color: #f3f4f6; line-height: 1.7; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 36px 20px 60px; }
+    h1 { font-size: 26px; margin: 0 0 8px; color: #fff; }
+    h2 { font-size: 18px; margin: 28px 0 10px; color: #38bdf8; border-bottom: 1px solid #1f2937; padding-bottom: 6px; }
+    p, li { color: #d1d5db; font-size: 14.5px; }
+    a { color: #38bdf8; text-decoration: none; }
+    .meta { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 24px 26px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>개인정보처리방침 (GEO-LD Pro for Cafe24)</h1>
+      <div class="meta">시행일: 2026년 12월 7일 · 운영자: OnTechnology (GEO-LD Pro 개발팀)</div>
+
+      <h2>1. 수집 및 처리하는 정보</h2>
+      <p>GEO-LD Pro는 카페24 쇼핑몰의 AI 검색 최적화(Schema.org JSON-LD 및 <code>llms.txt</code> 생성)에 필요한 최소한의 <strong>상점·상품 공개 메타데이터</strong>와 <strong>OAuth 인증 토큰</strong>만을 처리합니다.</p>
+      <ul>
+        <li><strong>수집 항목:</strong> 카페24 쇼핑몰 ID(<code>mall_id</code>), OAuth 2.0 Access/Refresh Token, 상점명·대표 도메인·배송/반품 정책, 공개 진열 상품의 상품명·가격·재고 여부·대표 이미지 URL·요약설명.</li>
+        <li><strong>비수집 항목:</strong> 쇼핑몰 구매자(최종 소비자)의 성명, 연락처, 주소, 이메일, 주문 내역, 결제 정보 등 개인정보는 일절 수집·조회·저장하지 않습니다.</li>
+      </ul>
+
+      <h2>2. 정보의 이용 목적</h2>
+      <ul>
+        <li>카페24 Admin API v2를 통한 상품 카탈로그 동기화</li>
+        <li><code>Product</code> / <code>Offer</code> / <code>FAQPage</code> / <code>Organization</code> JSON-LD 및 <code>llms.txt</code> 생성·서빙</li>
+        <li>쇼핑몰 프론트엔드 <code>ScriptTag</code> 자동 등록 및 업데이트</li>
+      </ul>
+
+      <h2>3. 보관 기간 및 즉시 파기</h2>
+      <ul>
+        <li>OAuth 토큰 및 생성된 캐시(<code>embed</code>, <code>llms.txt</code>)는 앱이 설치되어 있는 기간 동안 Cloudflare KV에 안전하게 보관됩니다.</li>
+        <li><strong>앱 삭제 시 즉시 파기:</strong> 카페24 관리자에서 앱을 삭제하면 <code>app-uninstalled</code> 웹훅 수신 즉시 해당 <code>mall_id</code>의 모든 OAuth 토큰과 생성 캐시를 영구 삭제합니다.</li>
+      </ul>
+
+      <h2>4. 제3자 제공 및 외부 AI 학습 미사용</h2>
+      <ul>
+        <li>수집된 상점·상품 데이터는 제3자에게 판매하거나 외부 AI 모델의 학습 데이터로 제공하지 않습니다.</li>
+        <li>GEO-LD Pro는 100% 결정론적 규칙 엔진으로 동작하며 외부 유료 LLM API로 상품 데이터를 전송하지 않습니다.</li>
+      </ul>
+
+      <h2>5. 문의처</h2>
+      <p>이메일: <a href="mailto:support@ontechdev.com">support@ontechdev.com</a></p>
+      <p style="margin-top:24px;"><a href="./">← GEO-LD Pro 라이브 진단 도구로 돌아가기</a></p>
+    </div>
+  </div>
+</body>
+</html>

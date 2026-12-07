@@ -1,0 +1,20 @@
+{
+  "name": "cafe24-geo-ld-pro",
+  "version": "1.0.0",
+  "description": "GEO-LD Pro — Cafe24 AI Shopping Search (ChatGPT, Perplexity, Gemini) Optimization App (Schema.org JSON-LD + llms.txt + ScriptTag)",
+  "private": true,
+  "scripts": {
+    "test": "node test/test_geo_engine.js && node test/test_worker.js",
+    "test:engine": "node test/test_geo_engine.js",
+    "test:worker": "node test/test_worker.js"
+  },
+  "keywords": [
+    "cafe24",
+    "geo",
+    "json-ld",
+    "llms-txt",
+    "schema-org",
+    "ai-shopping"
+  ],
+  "license": "Proprietary"
+}

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEO-LD Pro — 카페24 AI 쇼핑 검색(ChatGPT·Perplexity) 최적화 대시보드</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; color: #fff; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    button {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .score-box { text-align: center; padding: 14px 8px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .score-num { font-size: 48px; font-weight: 800; line-height: 1.1; }
+    .score-grade { font-size: 14px; font-weight: 700; margin-top: 6px; }
+    .issue-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .issue {
+      background: #0f172a; border-left: 4px solid var(--warn); border-radius: 6px; padding: 10px 12px; font-size: 13px;
+    }
+    .issue.high { border-left-color: var(--bad); }
+    .issue.low { border-left-color: var(--accent); }
+    .issue-title { font-weight: 700; margin-bottom: 4px; }
+    .issue-fix { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab.active { background: #0284c7; border-color: #0284c7; }
+    pre {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      overflow: auto; max-height: 460px; font-size: 12px; color: #e2e8f0; margin: 0;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #16a34a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; display: none;
+    }
+    .meta-row { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>GEO-LD Pro for Cafe24</h1>
+        <p>ChatGPT · Perplexity · Gemini AI 쇼핑 검색 최적화 (Schema.org JSON-LD + llms.txt + ScriptTag 자동화)</p>
+      </div>
+      <span class="badge">v0.1 Prototype · 100% Local Engine</span>
+    </header>
+
+    <div class="controls">
+      <button class="primary" id="btnSampleKBeauty">샘플 1: K-뷰티 자사몰 (최적화 전)</button>
+      <button id="btnSampleFashion">샘플 2: 디자이너 의류몰 (최적화 후)</button>
+      <button id="btnAutoFix">1-Click GEO 자동 최적화 적용</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="score-box">
+          <div class="score-num" id="scoreNum">--</div>
+          <div class="score-grade" id="scoreGrade">진단 대기 중</div>
+          <div class="meta-row">
+            <span id="metaProducts">상품: 0개</span>
+            <span id="metaStock">판매중: 0개</span>
+          </div>
+        </div>
+        <div style="font-weight:700;font-size:14px;">AI 검색 노출 개선 항목</div>
+        <div class="issue-list" id="issueList"></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab active" data-tab="jsonld">Product JSON-LD</button>
+            <button class="tab" data-tab="llms">llms.txt</button>
+            <button class="tab" data-tab="llmsfull">llms-full.txt</button>
+            <button class="tab" data-tab="robots">robots.txt</button>
+            <button class="tab" data-tab="scripttag">Cafe24 ScriptTag</button>
+          </div>
+          <button id="btnCopy">현재 출력 복사</button>
+        </div>
+        <pre id="codeOut"></pre>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast">복사되었습니다.</div>
+
+  <script src="./geo-engine.js"></script>
+  <script>
+    (function () {
+      const SAMPLES = {
+        kbeautyBefore: {
+          mall: {
+            name: "아우라랩 공식몰",
+            brandName: "AURALAB",
+            url: "https://auralab.kr",
+            currency: "KRW",
+            description: "민감성 피부를 위한 저자극 비건 스킨케어 브랜드",
+            shippingPolicy: "",
+            returnPolicy: "",
+            defaultShippingFee: 3000,
+            freeShippingThreshold: 40000
+          },
+          options: {
+            hasLlmsTxt: false,
+            hasJsonLd: false,
+            robotsTxt: "User-agent: GPTBot\nDisallow: /\nUser-agent: PerplexityBot\nDisallow: /"
+          },
+          products: [
+            {
+              product_no: 101,
+              product_code: "P000000A",
+              product_name: "시카 베리어 진정 세럼 50ml",
+              category_name: "스킨케어 > 세럼",
+              price: 32000,
+              sale_price: 25600,
+              summary_description: "진정 세럼",
+              detail_image: "https://auralab.kr/web/product/big/101.jpg",
+              sold_out: "F",
+              rating_value: 4.9,
+              review_count: 142
+            },
+            {
+              product_no: 102,
+              product_code: "P000000B",
+              product_name: "히알루론 수분 젤크림 80ml",
+              category_name: "스킨케어 > 크림",
+              price: 28000,
+              summary_description: "",
+              detail_image: "https://auralab.kr/web/product/big/102.jpg",
+              sold_out: "F",
+              rating_value: 4.8,
+              review_count: 89
+            }
+          ]
+        },
+        fashionAfter: {
+          mall: {
+            name: "모노아카이브",
+            brandName: "MONO ARCHIVE",
+            url: "https://monoarchive.co.kr",
+            currency: "KRW",
+            description: "3040 직장인을 위한 미니멀 울·캐시미어 데일리웨어 자사몰",
+            shippingPolicy: "평일 오후 2시 이전 주문 당일 출고, 50,000원 이상 무료배송 (기본 3,000원)",
+            returnPolicy: "상품 수령 후 7일 이내 미착용 시 무료 교환 및 반품 가능",
+            defaultShippingFee: 3000,
+            freeShippingThreshold: 50000
+          },
+          options: {
+            hasLlmsTxt: true,
+            hasJsonLd: true,
+            robotsTxt: "User-agent: GPTBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /"
+          },
+          products: [
+            {
+              product_no: 201,
+              product_code: "M26-COAT-01",
+              product_name: "호주산 메리노 울 100% 핸드메이드 롱코트 (차콜)",
+              brand_name: "MONO ARCHIVE",
+              category_name: "아우터 > 코트",
+              price: 249000,
+              sale_price: 219000,
+              summary_description: "호주산 파인 메리노 울 100% 이중지 원단으로 가볍고 보온성이 뛰어난 겨울 출근룩 핸드메이드 롱코트입니다.",
+              detail_image: "https://monoarchive.co.kr/web/product/big/201.jpg",
+              image_alt: "차콜 컬러 메리노 울 핸드메이드 롱코트 착용 정면 컷",
+              sold_out: "F",
+              rating_value: 4.9,
+              review_count: 318
+            },
+            {
+              product_no: 202,
+              product_code: "M26-KNIT-04",
+              product_name: "캐시미어 블렌드 세미오버 크루넥 니트 (오트밀)",
+              brand_name: "MONO ARCHIVE",
+              category_name: "상의 > 니트",
+              price: 89000,
+              summary_description: "내몽골산 캐시미어 30%와 엑스트라파인 울 70% 혼방으로 까슬거림 없이 부드러운 데일리 크루넥 니트입니다.",
+              detail_image: "https://monoarchive.co.kr/web/product/big/202.jpg",
+              image_alt: "오트밀 컬러 캐시미어 크루넥 니트 상세 컷",
+              sold_out: "F",
+              rating_value: 4.8,
+              review_count: 204
+            }
+          ]
+        }
+      };
+
+      let currentState = JSON.parse(JSON.stringify(SAMPLES.kbeautyBefore));
+      let activeTab = "jsonld";
+      let outputs = {};
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        setTimeout(() => { el.style.display = "none"; }, 1800);
+      }
+
+      function render() {
+        const { mall, products, options } = currentState;
+        const audit = window.GeoLdEngine.auditStore(mall, products, options);
+        const firstJsonLd = window.GeoLdEngine.generateProductJsonLd(mall, products[0]);
+        const llms = window.GeoLdEngine.generateLlmsTxt(mall, products);
+        const robots = window.GeoLdEngine.generateRobotsSnippet(mall.url);
+        const scriptTag = window.GeoLdEngine.generateCafe24ScriptTag(mall, products);
+
+        outputs = {
+          jsonld: firstJsonLd.scriptTagHtml,
+          llms: llms.llmsTxt,
+          llmsfull: llms.llmsFullTxt,
+          robots: robots,
+          scripttag: scriptTag
+        };
+
+        const scoreEl = document.getElementById("scoreNum");
+        scoreEl.textContent = String(audit.score);
+        scoreEl.style.color = audit.score >= 85 ? "#22c55e" : audit.score >= 60 ? "#f59e0b" : "#ef4444";
+        document.getElementById("scoreGrade").textContent = audit.grade;
+        document.getElementById("metaProducts").textContent = `상품: ${audit.productCount}개`;
+        document.getElementById("metaStock").textContent = `판매중: ${audit.inStockCount}개`;
+
+        const listEl = document.getElementById("issueList");
+        listEl.textContent = "";
+        if (audit.issues.length === 0) {
+          const ok = document.createElement("div");
+          ok.className = "issue low";
+          ok.style.borderLeftColor = "#22c55e";
+          const t = document.createElement("div");
+          t.className = "issue-title";
+          t.textContent = "모든 AI 쇼핑 검색(GEO) 항목 통과!";
+          const f = document.createElement("div");
+          f.className = "issue-fix";
+          f.textContent = "ChatGPT, Perplexity, Gemini 크롤러가 상품 가격·재고·리뷰를 즉시 인용할 수 있습니다.";
+          ok.appendChild(t);
+          ok.appendChild(f);
+          listEl.appendChild(ok);
+        } else {
+          audit.issues.forEach((it) => {
+            const box = document.createElement("div");
+            box.className = "issue " + it.severity;
+            const title = document.createElement("div");
+            title.className = "issue-title";
+            title.textContent = `${it.title} (${it.impact}점)`;
+            const fix = document.createElement("div");
+            fix.className = "issue-fix";
+            fix.textContent = it.fix;
+            box.appendChild(title);
+            box.appendChild(fix);
+            listEl.appendChild(box);
+          });
+        }
+
+        document.getElementById("codeOut").textContent = outputs[activeTab] || "";
+      }
+
+      document.getElementById("btnSampleKBeauty").addEventListener("click", () => {
+        currentState = JSON.parse(JSON.stringify(SAMPLES.kbeautyBefore));
+        render();
+      });
+      document.getElementById("btnSampleFashion").addEventListener("click", () => {
+        currentState = JSON.parse(JSON.stringify(SAMPLES.fashionAfter));
+        render();
+      });
+      document.getElementById("btnAutoFix").addEventListener("click", () => {
+        currentState.options.hasLlmsTxt = true;
+        currentState.options.hasJsonLd = true;
+        currentState.options.robotsTxt = window.GeoLdEngine.generateRobotsSnippet(currentState.mall.url);
+        if (!currentState.mall.shippingPolicy) {
+          currentState.mall.shippingPolicy = "평일 오후 2시 이전 주문 당일 출고, 40,000원 이상 무료배송";
+        }
+        if (!currentState.mall.returnPolicy) {
+          currentState.mall.returnPolicy = "수령 후 7일 이내 미개봉 시 교환 및 반품 가능";
+        }
+        currentState.products.forEach((p) => {
+          if (!p.brand_name) p.brand_name = currentState.mall.brandName || currentState.mall.name;
+          if (!p.summary_description || p.summary_description.length < 30) {
+            p.summary_description = `${p.brand_name} ${p.product_name} — ${currentState.mall.description}. 공식 자사몰 정품 보장 및 빠른 출고 지원.`;
+          }
+          if (!p.image_alt) p.image_alt = `${p.brand_name} ${p.product_name} 공식 대표 이미지`;
+        });
+        render();
+        showToast("1-Click GEO 자동 최적화 완료! 점수를 확인하세요.");
+      });
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.getAttribute("data-tab");
+          document.getElementById("codeOut").textContent = outputs[activeTab] || "";
+        });
+      });
+
+      document.getElementById("btnCopy").addEventListener("click", () => {
+        const text = outputs[activeTab] || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("클립보드에 복사되었습니다."));
+        } else {
+          showToast("출력 영역에서 복사할 수 있습니다.");
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
